@@ -47,7 +47,7 @@ export const product = {
   companyUrl: "https://buffersoltech.com",
   host: "postslot.buffersoltech.com",
   url: process.env.NEXT_PUBLIC_APP_URL ?? "https://postslot.buffersoltech.com",
-  supportEmail: "contact@buffersoltech.com",
+  supportEmail: "postslot@buffersoltech.com",
   legalEmail: "contact@buffersoltech.com",
   mailFrom: "Postslot by BufferSol <no-reply@postslot.buffersoltech.com>",
   description:

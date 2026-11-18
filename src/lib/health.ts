@@ -7,14 +7,14 @@ export interface HealthResult {
   ms: number;
   error?: string;
   /** Configuration state of the other dependencies. Booleans and short words only, never values or hostnames. */
-  deps: { mail: "resend" | "smtp" | "console" | "none"; billing: "configured" | "stub"; webhookSecret: boolean; cron: boolean };
+  deps: { mail: "gateway" | "resend" | "smtp" | "console" | "none"; billing: "configured" | "stub"; webhookSecret: boolean; cron: boolean };
   /** Everything a production launch needs is in place. `false` never fails the probe (only the database does). */
   degraded: string[];
 }
 
 export function dependencyState(e = env(), prod = isProd()): Pick<HealthResult, "deps" | "degraded"> {
   const provider = e.MAIL_PROVIDER ?? (e.RESEND_API_KEY ? "resend" : "console");
-  const mail = provider === "resend" && !e.RESEND_API_KEY ? "console" : provider;
+  const mail = e.MAIL_GATEWAY_URL ? "gateway" : provider === "resend" && !e.RESEND_API_KEY ? "console" : provider;
   const deps = { mail, billing: e.STRIPE_SECRET_KEY ? "configured" : "stub", webhookSecret: !!e.STRIPE_WEBHOOK_SECRET, cron: !!e.CRON_SECRET } as const;
   const degraded: string[] = [];
   if (prod) {

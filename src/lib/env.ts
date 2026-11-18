@@ -16,6 +16,8 @@ const schema = z.object({
   STRIPE_API_BASE: z.string().url().optional(),
   MAIL_PROVIDER: z.enum(["resend", "console", "smtp", "none"]).optional(),
   RESEND_API_KEY: z.string().optional(),
+  MAIL_GATEWAY_URL: z.string().url().optional(),
+  MAIL_GATEWAY_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
   CRON_SECRET: z.string().optional(),
   MAIL_WEBHOOK_SECRET: z.string().optional(),

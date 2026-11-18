@@ -3,13 +3,15 @@ import { appUrl, env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { hmacSha256Hex } from "@/lib/ids";
 import { smtpTransport } from "./smtp";
-import { consoleTransport, resendTransport } from "./transports";
+import { consoleTransport, gatewayTransport, resendTransport } from "./transports";
 import type { MailMessage, MailTransport, SendResult } from "./types";
 
 export type { MailMessage, MailTransport, SendResult } from "./types";
 
 export function transportFromEnv(): MailTransport {
   const e = env();
+  // Gateway first; direct Resend/SMTP/console only when MAIL_GATEWAY_URL is unset.
+  if (e.MAIL_GATEWAY_URL) return gatewayTransport({ url: e.MAIL_GATEWAY_URL, key: e.MAIL_GATEWAY_KEY });
   const p = e.MAIL_PROVIDER ?? (e.RESEND_API_KEY ? "resend" : "console");
   if (p === "resend" && e.RESEND_API_KEY) return resendTransport(e.RESEND_API_KEY);
   if (p === "smtp") return smtpTransport();
@@ -45,5 +47,7 @@ export async function sendMail(msg: MailMessage, transport: MailTransport = tran
     headers["List-Unsubscribe"] = `<${url}>`;
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
-  return transport.send({ ...msg, headers, from: msg.from ?? env().MAIL_FROM ?? product.mailFrom });
+  // Replies to transactional mail (sign-in, invites, notices) reach the product inbox. Form notifications keep the submitter as Reply-To.
+  const replyTo = msg.replyTo ?? (category === "transactional" ? product.supportEmail : undefined);
+  return transport.send({ ...msg, headers, replyTo, from: msg.from ?? env().MAIL_FROM ?? product.mailFrom });
 }
